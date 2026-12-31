@@ -1,47 +1,280 @@
+
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#faf9f7"><meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="27 Nouveau">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="27 Nouveau">
   <meta name="description" content="27 Nouveau Schedule — 個人離線日曆">
-  <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="styles.css">
+
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+
   <title>27 Nouveau Schedule</title>
 </head>
+
 <body>
+
 <main class="app-shell">
-  <header class="topbar"><div class="brand">27 <em>Nouveau</em></div><button id="settingsBtn" class="icon-button" aria-label="設定">⋯</button></header>
+
+  <header class="topbar">
+    <div class="brand">27 <em>Nouveau</em></div>
+    <button id="settingsBtn" class="icon-button" aria-label="設定">⋯</button>
+  </header>
+
   <section class="calendar-card" aria-label="月曆" id="calendarSurface">
-    <div class="month-heading"><div class="month-controls"><button id="prevMonth" aria-label="上個月">‹</button><h1 id="monthTitle"></h1><button id="nextMonth" aria-label="下個月">›</button></div></div>
-    <div class="weekday-grid" aria-hidden="true"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+
+    <div class="month-heading">
+      <div class="month-controls">
+        <button id="prevMonth" aria-label="上個月">‹</button>
+        <h1 id="monthTitle"></h1>
+        <button id="nextMonth" aria-label="下個月">›</button>
+      </div>
+    </div>
+
+    <div class="weekday-grid" aria-hidden="true">
+      <div>日</div>
+      <div>一</div>
+      <div>二</div>
+      <div>三</div>
+      <div>四</div>
+      <div>五</div>
+      <div>六</div>
+    </div>
+
     <div id="calendarGrid" class="calendar-grid"></div>
+
   </section>
+
   <section class="agenda-section">
-    <div class="agenda-heading"><div><p class="eyebrow">DAILY SCHEDULE</p><h2 id="selectedDateTitle"></h2></div><button id="addEventBtn" class="add-button"><span>＋</span> 新增行程</button></div>
+
+    <div class="agenda-heading">
+      <div>
+        <p class="eyebrow">DAILY SCHEDULE</p>
+        <h2 id="selectedDateTitle"></h2>
+      </div>
+
+      <button id="addEventBtn" class="add-button">
+        <span>＋</span> 新增行程
+      </button>
+    </div>
+
     <div id="agendaList" class="agenda-list"></div>
+
   </section>
-  <footer class="footer-note">Your time, thoughtfully arranged.</footer>
+
+  <footer class="footer-note">
+    Your time, thoughtfully arranged.
+  </footer>
+
 </main>
 
+
 <dialog id="eventDialog" class="modal event-modal">
-<form id="eventForm">
-  <div class="modal-heading"><div><p class="eyebrow">YOUR EVENT</p><h2 id="eventDialogTitle">新增行程</h2></div><button type="button" class="close-button" id="closeDialog">×</button></div>
-  <input type="hidden" id="eventId">
-  <label>主題<input id="eventName" required maxlength="100" placeholder="輸入行程主題"></label>
-  <label>Select｜分類<div class="tag-entry"><input id="eventCategory" placeholder="例如：工作、家庭、醫院"><button type="button" data-tag-field="category">常用</button></div><div class="tag-suggestions" id="tags-category"></div></label>
-  <label>Time｜日期與時間<input id="eventDate" type="date" required><div class="form-row time-row"><label>開始時間<input id="eventStart" type="time" value="09:00"></label><label>結束時間<input id="eventEnd" type="time" value="10:00"></label></div></label>
-  <label>Contact｜窗口<div class="tag-entry"><input id="eventContact" placeholder="輸入聯絡窗口"><button type="button" data-tag-field="contact">常用</button></div><div class="tag-suggestions" id="tags-contact"></div></label>
-  <label>Detail｜詳細內容<div class="tag-entry"><textarea id="eventDetail" rows="3" placeholder="輸入詳細內容"></textarea><button type="button" data-tag-field="detail">常用</button></div><div class="tag-suggestions" id="tags-detail"></div></label>
-  <label>Location｜地點<div class="tag-entry"><input id="eventLocation" placeholder="輸入地點"><button type="button" data-tag-field="location">常用</button></div><div class="tag-suggestions" id="tags-location"></div></label>
-  <label>Status｜狀態<div class="tag-entry"><input id="eventStatus" placeholder="輸入目前狀態"><button type="button" data-tag-field="status">常用</button></div><div class="tag-suggestions" id="tags-status"></div></label>
-  <label>Memo｜備忘<div class="tag-entry"><textarea id="eventMemo" rows="3" placeholder="輸入備忘內容"></textarea><button type="button" data-tag-field="memo">常用</button></div><div class="tag-suggestions" id="tags-memo"></div></label>
-  <label>檔案和媒體<input id="eventFiles" type="file" multiple accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"><span class="field-hint">附件會保存在本機瀏覽器；大型影片可能受手機儲存空間限制。</span><div id="attachmentList" class="attachment-list"></div></label>
-  <label>Final Check｜進度確認<div class="tag-entry"><textarea id="eventFinalCheck" rows="2" placeholder="輸入目前進度或最後確認事項"></textarea><button type="button" data-tag-field="finalCheck">常用</button></div><div class="tag-suggestions" id="tags-finalCheck"></div></label>
-  <div class="modal-actions"><button type="button" id="deleteEventBtn" class="delete-button hidden">刪除行程</button><button type="submit" class="save-button">儲存行程</button></div>
-</form></dialog>
 
-<dialog id="tagDialog" class="modal small-modal"><div class="modal-heading"><div><p class="eyebrow">SAVED LABELS</p><h2 id="tagDialogTitle">常用標籤</h2></div><button type="button" class="close-button" id="closeTagDialog">×</button></div><div id="tagManagerList"></div><label>新增常用內容<input id="newTagValue" placeholder="輸入要保存的文字"></label><button id="saveTagBtn" class="save-button full-button" type="button">儲存標籤</button></dialog>
+  <form id="eventForm">
 
-<dialog id="settingsDialog" class="modal"><div class="modal-heading"><div><p class="eyebrow">PREFERENCES</p><h2>日曆設定</h2></div><button type="button" class="close-button" id="closeSettings">×</button></div><p class="settings-copy">行程、常用標籤及假日資料儲存在這台裝置的瀏覽器中。請定期匯出備份。</p><div class="settings-actions"><button id="exportBtn" class="secondary-button">匯出資料備份（JSON）</button><label class="secondary-button import-label">匯入資料備份<input id="importInput" type="file" accept="application/json,.json" hidden></label></div><p id="settingsStatus" class="settings-status" aria-live="polite"></p></dialog>
+    <div class="modal-heading">
+      <div>
+        <p class="eyebrow">YOUR EVENT</p>
+        <h2 id="eventDialogTitle">新增行程</h2>
+      </div>
+
+      <button type="button" class="close-button" id="closeDialog">×</button>
+    </div>
+
+    <input type="hidden" id="eventId">
+
+    <label>
+      主題
+      <input id="eventName" required maxlength="100" placeholder="輸入行程主題">
+    </label>
+
+    <label>
+      Select｜分類
+      <div class="tag-entry">
+        <input id="eventCategory" placeholder="例如：工作、家庭、醫院">
+        <button type="button" data-tag-field="category">常用</button>
+      </div>
+      <div class="tag-suggestions" id="tags-category"></div>
+    </label>
+
+    <label>
+      開始日期
+      <input id="eventDate" type="date" required>
+    </label>
+
+    <label>
+      結束日期
+      <input id="eventEndDate" type="date">
+      <span class="field-hint">選填。若沒有填寫，代表單日行程。</span>
+    </label>
+
+    <div class="form-row time-row">
+
+      <label>
+        開始時間
+        <input id="eventStart" type="time">
+      </label>
+
+      <label>
+        結束時間
+        <input id="eventEnd" type="time">
+      </label>
+
+    </div>
+
+    <label>
+      Contact｜窗口
+      <div class="tag-entry">
+        <input id="eventContact" placeholder="輸入聯絡窗口">
+        <button type="button" data-tag-field="contact">常用</button>
+      </div>
+      <div class="tag-suggestions" id="tags-contact"></div>
+    </label>
+
+    <label>
+      Detail｜詳細內容
+      <div class="tag-entry">
+        <textarea id="eventDetail" rows="3" placeholder="輸入詳細內容"></textarea>
+        <button type="button" data-tag-field="detail">常用</button>
+      </div>
+      <div class="tag-suggestions" id="tags-detail"></div>
+    </label>
+
+    <label>
+      Location｜地點
+      <div class="tag-entry">
+        <input id="eventLocation" placeholder="輸入地點">
+        <button type="button" data-tag-field="location">常用</button>
+      </div>
+      <div class="tag-suggestions" id="tags-location"></div>
+    </label>
+
+    <label>
+      Status｜狀態
+      <div class="tag-entry">
+        <input id="eventStatus" placeholder="輸入目前狀態">
+        <button type="button" data-tag-field="status">常用</button>
+      </div>
+      <div class="tag-suggestions" id="tags-status"></div>
+    </label>
+
+    <label>
+      Memo｜備忘
+      <div class="tag-entry">
+        <textarea id="eventMemo" rows="3" placeholder="輸入備忘內容"></textarea>
+        <button type="button" data-tag-field="memo">常用</button>
+      </div>
+      <div class="tag-suggestions" id="tags-memo"></div>
+    </label>
+
+    <label>
+      檔案和媒體
+
+      <input
+        id="eventFiles"
+        type="file"
+        multiple
+        accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt"
+      >
+
+      <span class="field-hint">
+        附件會保存在本機瀏覽器；大型影片可能受手機儲存空間限制。
+      </span>
+
+      <div id="attachmentList" class="attachment-list"></div>
+    </label>
+
+    <label>
+      Final Check｜進度確認
+      <div class="tag-entry">
+        <textarea id="eventFinalCheck" rows="2" placeholder="輸入目前進度或最後確認事項"></textarea>
+        <button type="button" data-tag-field="finalCheck">常用</button>
+      </div>
+      <div class="tag-suggestions" id="tags-finalCheck"></div>
+    </label>
+
+    <div class="modal-actions">
+
+      <button type="button" id="deleteEventBtn" class="delete-button hidden">
+        刪除行程
+      </button>
+
+      <button type="submit" class="save-button">
+        儲存行程
+      </button>
+
+    </div>
+
+  </form>
+
+</dialog>
+
+
+<dialog id="tagDialog" class="modal small-modal">
+
+  <div class="modal-heading">
+    <div>
+      <p class="eyebrow">SAVED LABELS</p>
+      <h2 id="tagDialogTitle">常用標籤</h2>
+    </div>
+
+    <button type="button" class="close-button" id="closeTagDialog">×</button>
+  </div>
+
+  <div id="tagManagerList"></div>
+
+  <label>
+    新增常用內容
+    <input id="newTagValue" placeholder="輸入要保存的文字">
+  </label>
+
+  <button id="saveTagBtn" class="save-button full-button" type="button">
+    儲存標籤
+  </button>
+
+</dialog>
+
+
+<dialog id="settingsDialog" class="modal">
+
+  <div class="modal-heading">
+    <div>
+      <p class="eyebrow">PREFERENCES</p>
+      <h2>日曆設定</h2>
+    </div>
+
+    <button type="button" class="close-button" id="closeSettings">×</button>
+  </div>
+
+  <p class="settings-copy">
+    行程、常用標籤及假日資料儲存在這台裝置的瀏覽器中。請定期匯出備份。
+  </p>
+
+  <div class="settings-actions">
+
+    <button id="exportBtn" class="secondary-button">
+      匯出資料備份（JSON）
+    </button>
+
+    <label class="secondary-button import-label">
+      匯入資料備份
+      <input id="importInput" type="file" accept="application/json,.json" hidden>
+    </label>
+
+  </div>
+
+  <p id="settingsStatus" class="settings-status" aria-live="polite"></p>
+
+</dialog>
+
+
 <script src="app.js"></script>
-</body></html>
+
+</body>
+</html>
