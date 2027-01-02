@@ -1,5 +1,5 @@
 
-const CACHE = '27-nouveau-schedule-v4';
+const CACHE = '27-nouveau-schedule-v5';
 
 const ASSETS = [
   './',
