@@ -571,3 +571,54 @@ body {
     padding: 0 12px;
   }
 }
+
+
+.sync-panel {
+  border-top: 1px solid #e8e3dc;
+  margin-top: 20px;
+  padding-top: 16px;
+}
+.sync-panel h3 {
+  margin: 0 0 7px;
+  font-size: 15px;
+  color: #37332f;
+}
+.sync-panel p {
+  color: #817b74;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.sync-panel label {
+  display: block;
+  margin-top: 12px;
+}
+.sync-panel input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  border: 1px solid #e1ddd7;
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+.sync-buttons {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.sync-buttons button {
+  flex: 1;
+  border: 1px solid #e1ddd7;
+  border-radius: 10px;
+  background: #faf8f5;
+  padding: 11px 8px;
+  color: #333;
+  font: inherit;
+  font-size: 12px;
+}
+#syncStatus {
+  min-height: 18px;
+  margin-bottom: 0;
+}
