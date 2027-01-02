@@ -13,6 +13,7 @@
   let queue = read(QUEUE_KEY, { upserts: {}, deleted: [] });
   let secret = localStorage.getItem(SECRET_KEY) || '';
   let busy = false;
+  const BATCH_SIZE = 5;
 
   function saveQueue() { write(QUEUE_KEY, queue); }
   function status(message) {
@@ -69,8 +70,8 @@
   }
   async function flush() {
     if (busy || !secret || !navigator.onLine) return;
-    const ids = Object.keys(queue.upserts || {});
-    const deleted = [...(queue.deleted || [])];
+    const ids = Object.keys(queue.upserts || {}).slice(0, BATCH_SIZE);
+    const deleted = [...(queue.deleted || [])].slice(0, BATCH_SIZE);
     if (!ids.length && !deleted.length) {
       status('Notion 同步完成，沒有待傳資料。');
       return;
@@ -82,11 +83,13 @@
       const events = ids.map(id => snapshot[id]);
       const deletedSnapshot = [...deleted];
       const result = await send({ events, deletedIds: deletedSnapshot });
-      // Worker versions that return only { ok: true } acknowledge the whole batch.
-      // If per-item results are present, remove only explicitly successful IDs.
+      // The Worker returns one result per item. A missing item stays queued for retry.
+      // Older Worker versions returning only { ok: true } acknowledge the whole batch.
       const hasItemResults = Array.isArray(result.results);
       const completed = hasItemResults
-        ? new Set(result.results.filter(x => x && x.ok !== false && x.id).map(x => x.id))
+        ? new Set(result.results
+            .filter(x => x && x.id && ['created', 'updated', 'deleted', 'not_found'].includes(x.result))
+            .map(x => x.id))
         : new Set([...ids, ...deletedSnapshot]);
       // Never clear a newer edit that arrived while this request was in flight.
       for (const id of ids) {
@@ -97,12 +100,15 @@
       queue.deleted = queue.deleted.filter(id => !completed.has(id) || !deletedSnapshot.includes(id));
       saveQueue();
       const remaining = Object.keys(queue.upserts).length + queue.deleted.length;
-      status(remaining ? '部分資料待同步，將於下次連線時重試。' : 'Notion 同步完成。');
+      status(remaining ? '正在分批同步，尚有資料待處理…' : 'Notion 同步完成。');
     } catch (err) {
       status('同步未完成，資料仍保留在手機。請檢查同步設定後重試。');
       console.warn('27 Nouveau sync failed:', err);
     } finally {
       busy = false;
+      if (navigator.onLine && secret && (Object.keys(queue.upserts || {}).length || queue.deleted.length)) {
+        setTimeout(flush, 500);
+      }
     }
   }
   function mountSettings() {
