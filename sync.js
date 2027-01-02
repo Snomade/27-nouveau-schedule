@@ -125,6 +125,7 @@
       <input id="syncSecret" type="password" autocomplete="off" placeholder="請在此輸入 Cloudflare 同步密鑰">
       <div class="sync-buttons">
         <button type="button" id="saveSyncSecret">儲存同步設定</button>
+        <button type="button" id="testSyncConnection">測試連線</button>
         <button type="button" id="syncNow">立即同步</button>
       </div>
       <p id="syncStatus" aria-live="polite"></p>
@@ -137,6 +138,20 @@
       else localStorage.removeItem(SECRET_KEY);
       status(secret ? '同步設定已儲存。' : '已清除同步密鑰。');
       if (secret && navigator.onLine) flush();
+    };
+    $('testSyncConnection').onclick = async () => {
+      const candidate = $('syncSecret').value.trim() || secret;
+      if (!candidate) return status('請先輸入同步密鑰。');
+      secret = candidate;
+      localStorage.setItem(SECRET_KEY, secret);
+      status('正在測試 Cloudflare 與 Notion 連線…');
+      try {
+        const result = await send({ action: 'ping' });
+        status(result.notion === 'connected' ? '連線成功：Cloudflare 與 Notion 已連通。' : 'Cloudflare 已回應，但 Notion 連線狀態尚未確認。');
+      } catch (err) {
+        status('連線測試失敗，尚未傳送或修改任何行程資料。請檢查同步設定。');
+        console.warn('27 Nouveau connection test failed:', err);
+      }
     };
     $('syncNow').onclick = () => {
       secret = $('syncSecret').value.trim() || secret;
