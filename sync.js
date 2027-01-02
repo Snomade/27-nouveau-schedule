@@ -44,7 +44,7 @@
   }
   function initialize(events) {
     if (!Array.isArray(queue.knownIds)) {
-      queue.knownIds = [];
+      queue.knownIds = events.map(e => e.id);
       for (const e of events) queue.upserts[e.id] = safeEvent(e);
       saveQueue();
     } else {
