@@ -112,7 +112,7 @@
     const panel = document.createElement('section');
     panel.id = 'syncPanel';
     panel.className = 'sync-panel';
-    panel.innerHTML = \`
+    panel.innerHTML = `
       <h3>Notion 雲端備份</h3>
       <p>同步只傳送行程文字與日期，不會上傳附件。同步密鑰只保存在這台裝置，不會匯出到備份檔。</p>
       <label for="syncSecret">同步密鑰</label>
@@ -122,7 +122,7 @@
         <button type="button" id="syncNow">立即同步</button>
       </div>
       <p id="syncStatus" aria-live="polite"></p>
-    \`;
+    `;
     actions.after(panel);
     $('syncSecret').value = secret;
     $('saveSyncSecret').onclick = () => {
