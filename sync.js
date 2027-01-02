@@ -33,7 +33,9 @@
       }
     }
     for (const e of events) {
-      if (!queue.deleted.includes(e.id)) queue.upserts[e.id] = safeEvent(e);
+      // A restored/imported event must cancel an older pending delete tombstone.
+      queue.deleted = queue.deleted.filter(id => id !== e.id);
+      queue.upserts[e.id] = safeEvent(e);
     }
     queue.knownIds = [...current];
     saveQueue();
