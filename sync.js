@@ -76,16 +76,23 @@
     busy = true;
     status('正在同步至 Notion…');
     try {
-      const events = ids.map(id => queue.upserts[id]);
-      const result = await send({ events, deletedIds: deleted });
+      const snapshot = Object.fromEntries(ids.map(id => [id, queue.upserts[id]]));
+      const events = ids.map(id => snapshot[id]);
+      const deletedSnapshot = [...deleted];
+      const result = await send({ events, deletedIds: deletedSnapshot });
       // Worker versions that return only { ok: true } acknowledge the whole batch.
       // If per-item results are present, remove only explicitly successful IDs.
       const hasItemResults = Array.isArray(result.results);
       const completed = hasItemResults
         ? new Set(result.results.filter(x => x && x.ok !== false && x.id).map(x => x.id))
-        : new Set([...ids, ...deleted]);
-      for (const id of ids) if (completed.has(id)) delete queue.upserts[id];
-      queue.deleted = queue.deleted.filter(id => !completed.has(id));
+        : new Set([...ids, ...deletedSnapshot]);
+      // Never clear a newer edit that arrived while this request was in flight.
+      for (const id of ids) {
+        if (completed.has(id) && JSON.stringify(queue.upserts[id]) === JSON.stringify(snapshot[id])) {
+          delete queue.upserts[id];
+        }
+      }
+      queue.deleted = queue.deleted.filter(id => !completed.has(id) || !deletedSnapshot.includes(id));
       saveQueue();
       const remaining = Object.keys(queue.upserts).length + queue.deleted.length;
       status(remaining ? '部分資料待同步，將於下次連線時重試。' : 'Notion 同步完成。');
