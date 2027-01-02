@@ -78,7 +78,12 @@
     try {
       const events = ids.map(id => queue.upserts[id]);
       const result = await send({ events, deletedIds: deleted });
-      const completed = new Set((result.results || []).map(x => x.id));
+      // Worker versions that return only { ok: true } acknowledge the whole batch.
+      // If per-item results are present, remove only explicitly successful IDs.
+      const hasItemResults = Array.isArray(result.results);
+      const completed = hasItemResults
+        ? new Set(result.results.filter(x => x && x.ok !== false && x.id).map(x => x.id))
+        : new Set([...ids, ...deleted]);
       for (const id of ids) if (completed.has(id)) delete queue.upserts[id];
       queue.deleted = queue.deleted.filter(id => !completed.has(id));
       saveQueue();
