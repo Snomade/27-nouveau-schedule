@@ -91,6 +91,7 @@ function persist() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     render();
+    window.NouveauSync?.queueEvents(state.events);
   } catch (e) {
     alert('手機可用儲存空間可能不足。請先匯出備份，或減少附件大小。');
   }
@@ -552,6 +553,7 @@ $('calendarSurface').addEventListener('touchend', e => {
 
 load();
 render();
+window.NouveauSync?.initialize(state.events);
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
